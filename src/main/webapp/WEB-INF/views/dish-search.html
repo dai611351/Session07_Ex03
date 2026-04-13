@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tìm Kiếm Món Ăn</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #999;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #00f2fe;
+            box-shadow: 0 0 0 3px rgba(0, 242, 254, 0.1);
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 20px;
+            padding-right: 40px;
+        }
+
+        .info-box {
+            background: #e0f7ff;
+            border-left: 4px solid #00f2fe;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #0277bd;
+        }
+
+        .search-tips {
+            background: #f0f9ff;
+            border: 1px solid #b3e5fc;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #01579b;
+        }
+
+        .search-tips strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .search-tips ul {
+            margin-left: 20px;
+            line-height: 1.6;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-search {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .btn-search:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 242, 254, 0.3);
+        }
+
+        .btn-reset {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-reset:hover {
+            background: #d0d0d0;
+        }
+
+        .results-section {
+            margin-top: 40px;
+            padding-top: 40px;
+            border-top: 2px solid #f0f0f0;
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .result-item {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 4px solid #4facfe;
+        }
+
+        .code-example {
+            background: #f5f5f5;
+            border-left: 4px solid #00f2fe;
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 4px;
+            font-size: 12px;
+            font-family: 'Courier New', monospace;
+            color: #333;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .note {
+            background: #c8e6c9;
+            border: 1px solid #81c784;
+            padding: 12px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #1b5e20;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Tìm Kiếm Món Ăn</h1>
+        <p class="subtitle">Sử dụng các tiêu chí dưới đây để tìm kiếm</p>
+
+        <form id="searchForm" action="/merchant/dish/search" method="GET">
+            <!-- Hiển thị danh sách categories từ @ModelAttribute -->
+            <div class="info-box">
+                <strong>Nhóm Món Ăn Có Sẵn:</strong> <br/>
+                <span id="categoryCount">Loading...</span>
+            </div>
+
+            <div class="search-tips">
+                <strong>Mẹo Tìm Kiếm:</strong>
+                <ul>
+                    <li>Chọn "Nhóm Món" để lọc theo danh mục</li>
+                    <li>Nhập "Tên Món" để tìm kiếm nhanh</li>
+                    <li>Để trống để xem tất cả</li>
+                </ul>
+            </div>
+
+            <div class="form-group">
+                <label for="dishName">Tên Món Ăn:</label>
+                <input type="text" id="dishName" name="name" placeholder="VD: Phở, Cơm, Nước...">
+            </div>
+
+            <div class="form-group">
+                <label for="category">Nhóm Món Ăn:</label>
+                <select id="category" name="category">
+                    <option value="">-- Tất Cả Nhóm --</option>
+                    <!-- Categories sẽ được render tại đây từ @ModelAttribute -->
+                    <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}">Món chính</option>
+                </select>
+                <div class="code-example">
+                    /* Tất cả categories được cung cấp bởi */<br/>
+                    /* @ModelAttribute("categories") method */<br/>
+                    th:each="cat : ${categories}"<br/>
+                    th:value="${cat}"<br/>
+                    th:text="${cat}"
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn-search">Tìm Kiếm</button>
+                <button type="reset" class="btn-reset">Xoá</button>
+            </div>
+        </form>
+
+        <div class="results-section" id="resultsSection">
+            <h3>📋 Kết Quả Tìm Kiếm</h3>
+            <div id="resultsList">
+                <!-- Kết quả sẽ hiển thị ở đây -->
+            </div>
+        </div>
+
+        <div class="note">
+            <strong>Ưu Điểm @ModelAttribute:</strong><br/>
+            <ul style="margin-left: 20px; margin-top: 8px; line-height: 1.6;">
+                <li>3 trang (Add, Edit, Search) dùng cùng 1 method populateCategories()</li>
+                <li>Code chỉ viết 1 lần - dễ bảo trì</li>
+                <li>Nếu thay đổi categories, chỉ sửa ở 1 chỗ</li>
+                <li>Tuân theo nguyên tắc DRY (Don't Repeat Yourself)</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const select = document.getElementById('category');
+            const categoryCount = document.getElementById('categoryCount');
+            const optionCount = select.options.length - 1;
+            categoryCount.textContent = optionCount + ' nhóm được inject tự động bởi @ModelAttribute';
+        });
+
+        document.getElementById('searchForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const dishName = document.getElementById('dishName').value;
+            const category = document.getElementById('category').value;
+
+            const resultsList = document.getElementById('resultsList');
+            resultsList.innerHTML = `
+                <div class="result-item">
+                    <strong>Tìm kiếm:</strong> ${dishName || 'Tất cả'}<br/>
+                    <strong>Nhóm:</strong> ${category || 'Tất cả nhóm'}
+                </div>
+            `;
+            document.getElementById('resultsSection').classList.add('active');
+        });
+    </script>
+</body>
+</html>
